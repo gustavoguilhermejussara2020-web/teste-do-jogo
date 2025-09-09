@@ -1,0 +1,87 @@
+const grid = document.getElementById("grid");
+const startBtn = document.getElementById("start");
+
+let sequence = [];
+let playerSequence = [];
+let level = 0;
+let isPlayerTurn = false;
+
+// Cria grid 5x5 dinamicamente
+Array.from({ length: 25 }).forEach((_, i) => {
+  const cell = document.createElement("div");
+  cell.classList.add("cell");
+  cell.dataset.index = i;
+  grid.appendChild(cell);
+});
+
+// Destaca uma célula
+function flash(cell) {
+  cell.classList.add("active");
+  setTimeout(() => cell.classList.remove("active"), 500);
+}
+
+// Toca sequência para o nível atual
+function playSequence() {
+  isPlayerTurn = false;
+  let delay = 0;
+
+  sequence.forEach((index) => {
+    const cell = grid.children[index];
+    setTimeout(() => flash(cell), delay);
+    delay += 700;
+  });
+
+  // Permite jogada do player após sequência
+  setTimeout(() => {
+    isPlayerTurn = true;
+  }, delay);
+}
+
+// Avança para próximo nível
+function nextLevel() {
+  level++;
+  playerSequence = [];
+  sequence.push(Math.floor(Math.random() * 10));
+  playSequence();
+}
+
+// Verifica jogada do player
+function checkMove(index) {
+  playerSequence.push(index);
+
+  // Verifica se jogada está correta até aqui
+  if (playerSequence.some((val, i) => val !== sequence[i])) {
+    alert(`tenha mais sorte em outro nivel ! ${level}`);
+    resetGame();
+    return;
+  }
+
+  // Se acertou toda sequência, avança
+  if (playerSequence.length === sequence.length) {
+    setTimeout(nextLevel, 1000);
+  }
+}
+
+// Reseta estado do jogo
+function resetGame() {
+  sequence = [];
+  playerSequence = [];
+  level = 0;
+  isPlayerTurn = false;
+}
+
+// Clique no grid
+grid.addEventListener("click", (e) => {
+  if (!isPlayerTurn) return; // Ignora se não for a vez do jogador
+  if (e.target.classList.contains("cell")) {
+    const index = Number(e.target.dataset.index);
+    flash(e.target);
+    checkMove(index);
+  }
+});
+
+// Botão iniciar
+startBtn.addEventListener("click", () => {
+  resetGame();
+  nextLevel();
+});
